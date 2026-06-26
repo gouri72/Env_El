@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ocean Gate - Biometric Fish Doorbell</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Dynamic Ambient Background -->
+    <div class="ambient-bg">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <!-- Background Bubbles -->
+    <div class="bubbles-bg" id="bubblesBg"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <span class="portal-badge">BIOMETRIC ENTRY</span>
+                <h1>OCEAN GATE</h1>
+                <p class="subtitle">Underwater Fish Doorbell & Species Classifier</p>
+            </div>
+            <div class="status-indicator">
+                <span class="dot pulse green"></span>
+                <span class="indicator-text">SYSTEM ONLINE</span>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="workspace">
+            <!-- Left Panel: Scanner Inputs -->
+            <section class="panel scanner-panel">
+                <div class="panel-header">
+                    <h2><span class="step-num">01</span> Visitor Camera</h2>
+                    <p>Upload a photo or choose a preset visitor to ring the doorbell.</p>
+                </div>
+
+                <!-- Dropzone Area -->
+                <div class="dropzone" id="dropzone">
+                    <input type="file" id="fileInput" accept="image/*" hidden>
+                    <div class="dropzone-content" id="dropzoneContent">
+                        <div class="icon-bubble">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        </div>
+                        <h3>Upload Fish Photo</h3>
+                        <p>Drag & drop image here or <span>browse files</span></p>
+                        <span class="file-specs">Supports PNG, JPG, JPEG, WEBP</span>
+                    </div>
+
+                    <!-- Image Preview and Scan Line -->
+                    <div class="preview-container" id="previewContainer" hidden>
+                        <img id="imagePreview" alt="Uploaded Fish">
+                        <div class="scan-line" id="scanLine"></div>
+                        <div class="scanner-overlay">
+                            <div class="reticle top-left"></div>
+                            <div class="reticle top-right"></div>
+                            <div class="reticle bottom-left"></div>
+                            <div class="reticle bottom-right"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preset Quick Test -->
+                <div class="presets-section">
+                    <h3>Quick-Test Presets</h3>
+                    <p class="presets-sub">Select a synthesized fish from the database to test immediately:</p>
+                    
+                    <div class="presets-grid">
+                        <div class="preset-card" data-filename="catla.jpg" data-species="Catla">
+                            <div class="preset-img-wrapper">
+                                <img src="/static/samples/catla.jpg" alt="Catla">
+                            </div>
+                            <span class="preset-name">Catla</span>
+                        </div>
+                        <div class="preset-card" data-filename="common_carp.jpg" data-species="Common Carp">
+                            <div class="preset-img-wrapper">
+                                <img src="/static/samples/common_carp.jpg" alt="Common Carp">
+                            </div>
+                            <span class="preset-name">Common Carp</span>
+                        </div>
+                        <div class="preset-card" data-filename="ilish.jpg" data-species="Ilish (Hilsa)">
+                            <div class="preset-img-wrapper">
+                                <img src="/static/samples/ilish.jpg" alt="Ilish">
+                            </div>
+                            <span class="preset-name">Ilish</span>
+                        </div>
+                        <div class="preset-card" data-filename="mori.jpg" data-species="Mori">
+                            <div class="preset-img-wrapper">
+                                <img src="/static/samples/mori.jpg" alt="Mori">
+                            </div>
+                            <span class="preset-name">Mori</span>
+                        </div>
+                        <div class="preset-card" data-filename="rohu.jpg" data-species="Rohu">
+                            <div class="preset-img-wrapper">
+                                <img src="/static/samples/rohu.jpg" alt="Rohu">
+                            </div>
+                            <span class="preset-name">Rohu</span>
+                        </div>
+                        <div class="preset-card" data-filename="silver_carp.jpg" data-species="Silver Carp">
+                            <div class="preset-img-wrapper">
+                                <img src="/static/samples/silver_carp.jpg" alt="Silver Carp">
+                            </div>
+                            <span class="preset-name">Silver Carp</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Biometric Door & Results -->
+            <section class="panel door-panel">
+                <div class="panel-header">
+                    <h2><span class="step-num">02</span> Biometric Door</h2>
+                    <p>When a valid species is identified, the gate will unlock and open.</p>
+                </div>
+
+                <!-- 3D Door Portal Scene -->
+                <div class="gate-scene" id="gateScene">
+                    <!-- Overlay Header Info -->
+                    <div class="gate-overlay-header">
+                        <div class="auth-status" id="authStatus">
+                            <span class="indicator-dot red" id="statusDot"></span>
+                            <span id="statusText">ACCESS LOCKED</span>
+                        </div>
+                        <div class="scan-progress-percentage" id="scanPercentage" hidden>0%</div>
+                    </div>
+
+                    <!-- Ambient Bubbles Inside Door -->
+                    <div class="gate-bubbles" id="gateBubbles"></div>
+
+                    <!-- Underlayer Aquarium backdrop (Revealed when doors open) -->
+                    <div class="aquarium-backdrop">
+                        <div class="water-light-rays"></div>
+                        <div class="seaweed seaweed-left"></div>
+                        <div class="seaweed seaweed-right"></div>
+                        <div class="swimming-fish-container" id="aquariumFishContainer">
+                            <!-- Floating identified fish will appear here -->
+                            <img id="aquariumFish" class="floating-fish" src="" alt="Identified Fish">
+                        </div>
+                    </div>
+
+                    <!-- The Door Frame & Doors -->
+                    <div class="gate-frame">
+                        <div class="gate-light" id="gateLight"></div>
+                        <!-- Left Door Panel -->
+                        <div class="gate-door left" id="leftDoor">
+                            <div class="door-inner">
+                                <div class="metal-rivet t-l"></div>
+                                <div class="metal-rivet t-r"></div>
+                                <div class="metal-rivet b-l"></div>
+                                <div class="metal-rivet b-r"></div>
+                                <div class="door-stripe"></div>
+                                <div class="gate-handle"></div>
+                            </div>
+                        </div>
+                        <!-- Right Door Panel -->
+                        <div class="gate-door right" id="rightDoor">
+                            <div class="door-inner">
+                                <div class="metal-rivet t-l"></div>
+                                <div class="metal-rivet t-r"></div>
+                                <div class="metal-rivet b-l"></div>
+                                <div class="metal-rivet b-r"></div>
+                                <div class="door-stripe"></div>
+                                <div class="gate-handle"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Biometric Inference Results -->
+                <div class="results-container" id="resultsContainer">
+                    <!-- Default State: Waiting -->
+                    <div class="result-placeholder" id="resultPlaceholder">
+                        <div class="pulse-ring"></div>
+                        <p>Awaiting fish detection scan...</p>
+                    </div>
+
+                    <!-- Active State: Classified species card -->
+                    <div class="result-card" id="resultCard" hidden>
+                        <div class="result-header">
+                            <div class="species-title">
+                                <h3 id="resSpecies">Rohu</h3>
+                                <span class="scientific-name" id="resScientific">Labeo rohita</span>
+                            </div>
+                            <span class="category-tag" id="resCategory">Freshwater Carp</span>
+                        </div>
+
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <span class="metric-label">Biometric Match</span>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-fill" id="resConfidenceBar"></div>
+                                </div>
+                                <span class="metric-val" id="resConfidence">92.6% confidence</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-text">
+                            <h4>Description</h4>
+                            <p id="resDescription">Rohu is a major species of carp cultured extensively in South Asia...</p>
+                        </div>
+
+                        <div class="fun-fact-box" id="resFunFactContainer">
+                            <strong>Did you know?</strong>
+                            <p id="resFunFact">In local folklore, Rohu is considered a symbol of good luck.</p>
+                        </div>
+
+                        <button class="btn-reset" id="btnReset">
+                            <span>Scan Another Visitor</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Developed using PyTorch ResNet18 model & FastAPI • High-Fidelity Biometric Web Interface</p>
+        </footer>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
